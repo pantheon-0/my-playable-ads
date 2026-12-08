@@ -1,0 +1,165 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Playable</title><style>
+*{box-sizing:border-box} body{margin:0;background:#e3e9e8;color:#182e2d;font:16px system-ui,sans-serif}
+main{position:relative;margin:auto;min-height:100svh;width:min(100%,480px);padding:24px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;background:#f8fbf7;box-shadow:0 0 45px #17333124}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1,h2,p{margin:0} h1{font-size:24px} small,#status{color:#496360}
+button,a{font:inherit;font-weight:750;cursor:pointer;touch-action:manipulation}
+button{border:1px solid #b5c8c2;background:transparent;color:inherit;border-radius:12px;padding:10px}
+a,.primary{border:0;border-radius:14px;background:#086b54;color:white;text-decoration:none;padding:13px 18px;text-align:center}
+#puzzle{text-align:center} #status{min-height:2.8em;margin:10px 0 0}
+#board{width:100%;max-height:66svh;display:block;margin:auto;background:#fff;border:1px solid #dce7e2;border-radius:18px;overflow:hidden;touch-action:manipulation}
+path{fill:none;stroke-linecap:round;stroke-linejoin:round} .ink{stroke:currentColor;stroke-width:1.8;pointer-events:none}
+.hit{stroke:transparent;stroke-width:10;cursor:pointer} .piece:focus-visible,.hint{color:#08795e;outline:none} .hint .ink{stroke-width:2.7} .blocked{color:#c6334a}
+progress{width:100%;height:6px;accent-color:#086b54}
+#preview svg{display:block;width:min(54%,150px);height:clamp(100px,29svh,210px);margin:12px auto;color:#30293e}
+#cleared{font-size:12px;font-weight:850;color:#635d75;letter-spacing:.06em}
+#install{display:block;width:100%;margin:20px 0 6px;background:#7445bd;box-shadow:0 6px 15px #7445bd45}
+#replay{border:0;color:#635d75;font-size:14px}
+[hidden]{display:none!important}
+main{min-height:100vh;min-height:100svh;padding:44px 18px;box-shadow:none}
+#board{max-height:57vh}
+#done{position:fixed;z-index:1;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;padding:40px 12px;background:rgba(33,24,62,.61)}
+.endcard{box-sizing:border-box;width:100%;max-width:370px;max-height:100%;overflow:auto;border-radius:24px;padding:22px;text-align:center;color:#292639;background:#fcfbff}
+.endcard h2{font-size:30px;font-weight:900}
+#preview svg{width:115px;height:26vh}
+@media(orientation:landscape) and (max-height:580px){
+main{display:grid;max-width:720px;width:100%;grid-template-columns:1fr 1.55fr;grid-template-rows:1fr auto;gap:5px 14px;padding:36px 22px}
+header,footer{flex-wrap:wrap;align-self:center;justify-content:center;text-align:center}
+header{grid-column:1;grid-row:1} footer{grid-column:1;grid-row:2}
+#puzzle{grid-column:2;grid-row:1 / 3;align-self:center}
+#board{max-height:54vh} #status{min-height:1.5em;margin:3px 0;font-size:13px}
+.endcard{padding:12px} .endcard h2{font-size:22px} #preview svg{height:21vh;margin:4px auto} #install{margin:8px 0 2px;padding:8px} #replay{padding:6px}
+}
+
+
+
+#done::backdrop{background:rgba(33,24,62,.59)}
+#done[role="dialog"]{background:rgba(33,24,62,.59);padding:min(20px,3vh) 12px}
+#done:not([role]),#done .endcard{display:block;box-sizing:border-box;width:calc(100% - 24px);max-width:370px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(14px,5vw,26px);border-radius:24px;background:#fcfbff;color:#292639;text-align:center}
+#done:not([role]):not([open]){display:none}
+#done .endcard{width:100%}
+#done h2{font-size:clamp(22px,6.6vw,30px);font-weight:900;letter-spacing:-.035em;line-height:1.1;margin:0}
+#preview{margin:14px auto 10px}
+#preview svg{display:block;width:64%;width:min(64%,210px,31vh);height:auto;margin:0 auto;color:#30293e}
+#cleared{margin:0;font-size:12px;font-weight:850;color:#635d75;letter-spacing:.06em}
+#install{display:block;width:100%;min-height:42px;margin:14px 0 4px;padding:11px 14px;border:0;border-radius:14px;background:#7445bd;color:white;box-shadow:0 6px 15px #7445bd45;font-weight:850}
+#replay{border:0;padding:7px 12px;color:#635d75;font-size:14px}
+@media(orientation:landscape) and (max-height:450px){
+ #done[open],#done .endcard{display:grid;grid-template-columns: minmax(95px,1fr) minmax(0,1.4fr);column-gap:14px;align-items:center;padding:14px;max-width:390px}
+ #done h2,#cleared,#install,#replay{grid-column:2}
+ #done h2{font-size:22px}
+ #preview{grid-column:1;grid-row:1 / 5;margin:0}
+ #preview svg{width:min(100%,30vh)}
+ #install{margin:8px 0 2px}
+}
+</style></head><body><main style="visibility:hidden"><header><h1>Clear the maze</h1><button id="restart">Restart</button></header><section id="puzzle"><svg id="board" role="group" aria-label="Arrow maze"></svg><p id="status" role="status"></p><progress id="progress" aria-label="Arrows cleared"></progress></section><footer><button id="hint">Hint</button><button id="sound" aria-pressed="true">Sound on</button></footer><div id="done" role="dialog" aria-modal="true" aria-labelledby="result" hidden><div class="endcard"><h2 id="result">MAZE CLEARED!</h2><div id="preview" aria-hidden="true"></div><p id="cleared"></p><button type="button" id="install" class="primary">PLAY FREE</button><button id="replay">Replay</button></div></div></main><script>const store = 'https://play.google.com/store/apps/details?id=com.lcq.free.arrow.puzzle'; const PLATFORM='unity'; const $ = id => document.getElementById(id); const board = $('board'), done = $('done'); const vectors = [[1,0],[0,1],[-1,0],[0,-1]]; const puzzle = [9,11,14,31]; const key = ([x,y]) => x + ',' + y; const step = ([x,y], [dx,dy]) => [x+dx,y+dy]; const inside = ([x,y],w,h) => x>=0 && x<w && y>=0 && y<h; function clearRay(head, dir, w, h, occupied) { for(let p=step(head,dir); inside(p,w,h); p=step(p,dir)) { if(occupied.has(key(p))) return false; } return true; } function build([w,h,target,seed]) { const occupied = new Set(), result = []; function random(n) { seed = (Math.imul(seed,1664525)+1013904223) >>> 0; return Math.floor(seed / 4294967296 * n); } for(let attempt=0; attempt<4500 && result.length<target; attempt++) { const head=[random(w),random(h)], dir=vectors[random(4)]; if(occupied.has(key(head)) || !clearRay(head,dir,w,h,occupied)) continue; const tail=step(head,dir.map(n=>-n)); if(!inside(tail,w,h) || occupied.has(key(tail))) continue; const claimed = new Set([key(head),key(tail)]); for(let p=step(head,dir); inside(p,w,h); p=step(p,dir)) claimed.add(key(p)); const points=[head,tail], length=3+random(8); while(points.length<length) { const choices=vectors.map(d=>step(points[points.length-1],d)).filter(p=>inside(p,w,h)&&!occupied.has(key(p))&&!claimed.has(key(p))); if(!choices.length) break; const p=choices[random(choices.length)]; points.push(p); claimed.add(key(p)); } points.forEach(p=>occupied.add(key(p))); result.push({points,dir}); } return result; } const ns='http://www.w3.org/2000/svg'; function svg(tag,attributes) { const element=document.createElementNS(ns,tag); for(const [name,value] of Object.entries(attributes)) element.setAttribute(name,value); return element; } let pieces, width, height, level=0, finalPreview; function tutorial(){
+  return [
+    {points:[[3,1],[2,1],[2,0]],dir:[1,0]},
+    {points:[[1,2],[1,3],[2,3]],dir:[0,-1]},
+    {points:[[3,3],[3,2],[4,2]],dir:[0,1]}
+  ];
+} 
+let audio, soundEnabled=true, musicTimer=0, beat=0, nextBeat=0;
+let audioUnlocked=false;
+const chords=[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,69]];
+const pattern=[0,2,1,3,2,1,3,2];
+const hz=note=>440*Math.pow(2,(note-69)/12);
+function voice(from,to,start,length,peak,shape,attack) {
+  const tone=audio.createOscillator(), gain=audio.createGain();
+  tone.type=shape;
+  tone.frequency.setValueAtTime(from,start);
+  tone.frequency.exponentialRampToValueAtTime(to,start+length);
+  gain.gain.setValueAtTime(.0001,start);
+  gain.gain.exponentialRampToValueAtTime(peak,start+attack);
+  gain.gain.exponentialRampToValueAtTime(.0001,start+length);
+  tone.connect(gain);
+  gain.connect(audio.destination);
+  tone.start(start);
+  tone.stop(start+length);
+}
+function scheduleMusic(){
+  if(!audio || audio.state!=='running') return;
+  if(nextBeat<audio.currentTime) nextBeat=audio.currentTime+.05;
+  while(nextBeat<audio.currentTime+.14){
+    const slot=beat%8, chord=chords[Math.floor(beat/8)%chords.length];
+    const note=hz(chord[pattern[slot]]+12);
+    voice(note,note,nextBeat,.55,.025,'sine',.024);
+    if(slot===0 || slot===4){
+      const bass=hz(chord[slot===0?0:2]-12);
+      voice(bass,bass,nextBeat,1.05,.035,'sine',.06);
+    }
+    nextBeat+=.36;
+    beat++;
+  }
+}
+function syncAudio(){
+  if(!audio) return;
+  if(!audioUnlocked || !soundEnabled || !canPlayAudio()){
+    if(musicTimer){clearInterval(musicTimer);musicTimer=0;}
+    if(audio.state!=='closed') audio.suspend().catch(()=>{});
+    return;
+  }
+  if(audio.state==='suspended') audio.resume().catch(()=>{});
+  if(!musicTimer){
+    nextBeat=audio.currentTime+.06;
+    musicTimer=setInterval(scheduleMusic,90);
+  }
+}
+function unlockAudio(){
+  if(!soundEnabled || !canPlayAudio()) return;
+  const Context=window.AudioContext || window.webkitAudioContext;
+  if(!Context) return;
+  if(!audio) audio=new Context();
+  audioUnlocked=true;
+  syncAudio();
+}
+function sound(kind){
+  if(!soundEnabled || !canPlayAudio()) return;
+  if(kind!=='clear') unlockAudio();
+  if(!audioUnlocked || !audio) return;
+  const now=audio.currentTime;
+  if(kind==='exit'){
+    voice(555,705,now,.17,.059,'sine',.014);
+    voice(810,910,now+.052,.16,.022,'sine',.022);
+  }else if(kind==='blocked'){
+    voice(185,145,now,.13,.034,'sine',.018);
+    voice(255,190,now+.04,.12,.013,'sine',.017);
+  }else{
+    (kind==='stage'?[67,72]:[67,72,76,79]).forEach((note,i)=>{
+      voice(hz(note),hz(note),now+i*.105,.46,.052,'sine',.022);
+    });
+  }
+}
+const canPlayAudio=()=>active();
+function arrowPath(points,[dx,dy]) { const line='M'+points.map(p=>p.join(' ')).join(' L'); const [[x,y]]=points; return line+' M'+[x-4*dx-3*dy,y-4*dy+3*dx].join(' ')+' L'+[x,y].join(' ')+' L'+[x-4*dx+3*dy,y-4*dy-3*dx].join(' '); } function exitFrame(points,dir,distance) { const [dx,dy]=dir, [[x,y]]=points; const head=[x+dx*distance,y+dy*distance]; const length=(points.length-1)*12; if(distance>=length) return [head,[head[0]-dx*length,head[1]-dy*length]]; const tailDistance=length-distance; const index=Math.floor(tailDistance/12); const fraction=tailDistance/12-index; const segment=points.slice(0,index+1); if(fraction) segment.push(segment[index].map((value,i)=>value+(points[index+1][i]-value)*fraction)); return [head,...segment]; } function animateTravel(piece,duration,distanceAt) { const {node,dir,coordinates}=piece; const ink=node.querySelector('.ink'); return new Promise(resolve=>{ let last,elapsed=0; function draw(now) { if(!board.contains(node)) { resolve(); return; } if(!active()){last=undefined;requestAnimationFrame(draw);return;} if(last!==undefined) elapsed+=Math.min(40,now-last); last=now; const t=Math.min(1,elapsed/duration); ink.setAttribute('d',arrowPath(exitFrame(coordinates,dir,distanceAt(t)),dir)); if(t<1) requestAnimationFrame(draw); else resolve(); } requestAnimationFrame(draw); }); } function slideOut(piece,w,h) { const {dir:[dx,dy],coordinates}=piece; const [[x,y]]=coordinates; const edge=dx>0?w*12+12-x:dx<0?x:dy>0?h*12+12-y:y; const distance=edge+(coordinates.length-1)*12+4; const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches; return animateTravel(piece,reduced?220:Math.min(820,430+distance*1.25), t=>distance*(t*(.6+.4*t))); } function start() { if(!active()) return; done.hidden=true; [width,height]=level===0?[5,5]:puzzle;
+pieces=level===0?tutorial():build(puzzle); board.setAttribute('viewBox','0 0 '+(width*12+12)+' '+(height*12+12)); board.textContent=""; $('progress').max=pieces.length; $('progress').value=0; $('status').textContent=level===0?'Level 1 of 2 · Tap an arrow with a clear path out.':'Level 2 of 2 · Clear the maze.'; for(const [index,piece] of pieces.entries()) { const node=svg('g',{class:'piece',role:'button',tabindex:'0','aria-label':'Arrow '+(index+1)}); const coordinates=piece.points.map(p=>p.map(v=>12+12*v)); const line='M'+coordinates.map(p=>p.join(' ')).join(' L'); node.appendChild(svg('path',{class:'hit',d:line})); node.appendChild(svg('path',{class:'ink',d:arrowPath(coordinates,piece.dir)})); node.addEventListener('click',()=>tap(piece)); node.addEventListener('keydown',event=>{ if(event.key==='Enter'||event.key===' '){event.preventDefault();tap(piece);} }); board.appendChild(node); piece.node=node; piece.coordinates=coordinates; } if(level===1) finalPreview=makePreview(pieces);
+showHint(false); } function available(piece) { const occupied=new Set(); pieces.forEach(p=>p.points.forEach(point=>occupied.add(key(point)))); return clearRay(piece.points[0],piece.dir,width,height,occupied); } function showHint(announce=true) { if(!active()) return; const old=board.querySelector('.hint'), next=pieces.find(available); if(old) old.classList.remove('hint'); if(next) next.node.classList.add('hint'); if(announce && pieces.length) $('status').textContent='Try the highlighted arrow.'; } function tap(piece) { if(!active() || pieces.indexOf(piece)===-1 || piece.bouncing) return; const {node}=piece; node.classList.remove('hint'); if(!available(piece)) { sound('blocked'); $('status').textContent='Blocked! Clear the arrow in front first.'; node.classList.add('blocked'); piece.bouncing=true; animateTravel(piece,300,t=>7*Math.sin(Math.PI*t)).then(()=>{ node.classList.remove('blocked'); piece.bouncing=false; }); return; } pieces=pieces.filter(p=>p!==piece); sound('exit'); node.querySelector('.hit').remove(); node.removeAttribute('tabindex'); ++$('progress').value; $('status').textContent=pieces.length?pieces.length+' arrows left':'Maze cleared!'; slideOut(piece,width,height).then(()=>{ if(!board.contains(node)) return; node.remove(); if(!board.childElementCount && done.hidden) completeLevel(); }); } function makePreview(maze){
+  const points=[];
+  maze.forEach(piece=>piece.coordinates.forEach(point=>points.push(point)));
+  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+  const x=Math.min(...xs)-6,y=Math.min(...ys)-6;
+  const w=Math.max(...xs)-x+6,h=Math.max(...ys)-y+6;
+  const preview=svg('svg',{viewBox:[x,y,w,h].join(' '),width:w,height:h,focusable:'false'});
+  maze.forEach(piece=>preview.appendChild(svg('path',{class:'ink',d:arrowPath(piece.coordinates,piece.dir)})));
+  return preview;
+}
+function completeLevel(){
+  if(level===1){finish();return;}
+  const clearedPieces=pieces;
+  $('status').textContent='Level 1 cleared!';
+  sound('stage');
+  let since;
+  function advance(now){
+    if(pieces!==clearedPieces) return;
+    if(!canPlayAudio()) since=undefined;
+    else if(since===undefined) since=now;
+    else if(now-since>=480){level=1;start();return;}
+    requestAnimationFrame(advance);
+  }
+  requestAnimationFrame(advance);
+}
+function replay(){level=0;start();}
+function finish() {
+  $('preview').textContent='';
+  $('preview').appendChild(finalPreview);
+  $('cleared').textContent=puzzle[2]+' ARROWS CLEARED'; sound('clear');  done.hidden=false; $('install').focus(); } $('hint').onclick=()=>showHint(); $('sound').onclick=()=>{ if(!active()) return; soundEnabled=!soundEnabled; $('sound').textContent=soundEnabled?'Sound on':'Sound off'; $('sound').setAttribute('aria-pressed',String(soundEnabled)); if(soundEnabled) sound('exit'); else syncAudio(); }; $('restart').onclick=replay; $('replay').onclick=replay; let ready=false, viewable=false, started=false; let mraidApi=PLATFORM==='google'?null:window.mraid; function active(){return ready && viewable && !document.hidden;} function sync(){ document.querySelector('main').style.visibility=active()?'visible':'hidden'; if(!active()){ syncAudio(); return; } if(!started){started=true;start();} syncAudio(); } function boot(){ if(mraidApi && mraidApi.getState()==='loading'){ mraidApi.addEventListener('ready',onReady); }else onReady(); } function onReady(){ if(ready) return; ready=true; if(mraidApi){ mraidApi.addEventListener('viewableChange',function(value){viewable=value;sync();}); mraidApi.addEventListener('stateChange',function(state){ viewable=state!=='hidden' && mraidApi.isViewable();sync(); }); } viewable=!mraidApi || mraidApi.isViewable(); sync(); } document.addEventListener('visibilitychange',sync); function openStore(event){ event.preventDefault(); if(!active() || done.hidden) return; if(mraidApi) mraidApi.open(store); else if(PLATFORM==='google' && window.ExitApi) window.ExitApi.exit(); else if(location.protocol==='file:') window.open(store,'_blank','noopener'); } $('install').onclick=openStore; boot();</script></body></html>
